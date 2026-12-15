@@ -90,8 +90,13 @@ scheme_end = text.index("  TimbratriceRS:\n", scheme_start)
 spec.write_text(text[:first] + "targets:\n" + text[target_start:target_end] + text[scheme_start:scheme_end])
 PY
 
-if ! command -v xcodegen >/dev/null 2>&1; then brew install xcodegen; fi
-xcodegen generate
+tool_dir="$RUNNER_TEMP/xcodegen-independent"
+mkdir -p "$tool_dir"
+archive="$tool_dir/xcodegen.zip"
+curl -fLSs --retry 2 --max-time 60 https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip -o "$archive"
+printf "%s  %s\n" 4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806 "$archive" | shasum -a 256 -c
+ditto -x -k "$archive" "$tool_dir"
+"$tool_dir/xcodegen/bin/xcodegen" generate
 simulator="$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
 devices = json.load(sys.stdin)["devices"]
