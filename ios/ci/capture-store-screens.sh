@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 : "${STORE_OWNER_PASSWORD:?}" "${STORE_WORKER_PASSWORD:?}"
+export -n STORE_OWNER_PASSWORD STORE_WORKER_PASSWORD
 cd "$(dirname "$0")/.."
 
 python3 - <<'PY'
@@ -78,6 +79,15 @@ private final class StoreCaptureHandler: NSObject, WKScriptMessageHandler {
 }
 '''
 path.write_text(source)
+
+spec = Path("project.yml")
+text = spec.read_text()
+first = text.index("packages:\n")
+target_start = text.index("  TimbratriceRSAppStore:\n", first)
+target_end = text.index("  TimbratriceRSTests:\n", target_start)
+scheme_start = text.index("schemes:\n", target_end)
+scheme_end = text.index("  TimbratriceRS:\n", scheme_start)
+spec.write_text(text[:first] + "targets:\n" + text[target_start:target_end] + text[scheme_start:scheme_end])
 PY
 
 if ! command -v xcodegen >/dev/null 2>&1; then brew install xcodegen; fi
@@ -93,9 +103,10 @@ for model in ["iPhone 17 Pro", "iPhone 16 Pro", "iPhone 15 Pro"]:
                 sys.exit(0)
 raise SystemExit("No App Store-sized iPhone found")
 ')"
-xcrun simctl boot "$simulator" 2>/dev/null || true
-xcodebuild build -project TimbratriceRS.xcodeproj -scheme TimbratriceRSAppStore -configuration Release -destination "platform=iOS Simulator,id=$simulator" -derivedDataPath "$RUNNER_TEMP/StoreCapture" CODE_SIGNING_ALLOWED=NO >"$RUNNER_TEMP/capture-build.txt" || { tail -n 40 "$RUNNER_TEMP/capture-build.txt"; exit 1; }
+echo "Building the store-only iPhone simulator target"
+xcodebuild -quiet build -project TimbratriceRS.xcodeproj -scheme TimbratriceRSAppStore -configuration Release -destination "platform=iOS Simulator,id=$simulator" -derivedDataPath "$RUNNER_TEMP/StoreCapture" CODE_SIGNING_ALLOWED=NO >"$RUNNER_TEMP/capture-build.txt" || { tail -n 40 "$RUNNER_TEMP/capture-build.txt"; exit 1; }
 
+echo "Starting the simulator to capture the real portals"
 xcrun simctl bootstatus "$simulator" -b
 xcrun simctl status_bar "$simulator" override --time '9:41' || true
 
