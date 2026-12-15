@@ -21,3 +21,9 @@ xcodebuild test -project TimbratriceRS.xcodeproj -scheme TimbratriceRS \
   -destination "platform=iOS Simulator,id=$simulator_id" \
   -resultBundlePath "${RUNNER_TEMP:-/tmp}/TimbratriceRS.xcresult" \
   CODE_SIGNING_ALLOWED=NO
+
+store_build="${RUNNER_TEMP:-/tmp}/TimbratriceRSAppStore"
+xcodebuild build -project TimbratriceRS.xcodeproj -scheme TimbratriceRSAppStore \
+  -configuration Release -destination "platform=iOS Simulator,id=$simulator_id" \
+  -derivedDataPath "$store_build" CODE_SIGNING_ALLOWED=NO
+bash ci/check-appstore-archive.sh "$store_build/Build/Products/Release-iphonesimulator/TimbratriceRS.app"
