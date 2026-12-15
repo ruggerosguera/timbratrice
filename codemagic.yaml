@@ -36,7 +36,18 @@ workflows:
       - name: Archivia il pacchetto iPhone firmato
         script: |
           cd ios
-          xcode-project build-ipa --project TimbratriceRS.xcodeproj --scheme TimbratriceRS
+          xcode-project build-ipa --project TimbratriceRS.xcodeproj --scheme TimbratriceRSAppStore
+      - name: Verifica il pacchetto destinato ad Apple
+        script: |
+          set -euo pipefail
+          shopt -s nullglob
+          packages=(ios/build/ios/ipa/*.ipa)
+          test "${#packages[@]}" = 1
+          extracted="$(mktemp -d)"
+          ditto -x -k "${packages[0]}" "$extracted"
+          apps=("$extracted"/Payload/*.app)
+          test "${#apps[@]}" = 1
+          bash ios/ci/check-appstore-archive.sh "${apps[0]}"
     artifacts:
       - ios/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
