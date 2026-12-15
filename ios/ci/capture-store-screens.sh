@@ -95,7 +95,7 @@ raise SystemExit("No App Store-sized iPhone found")
 ')"
 xcrun simctl boot "$simulator" 2>/dev/null || true
 xcrun simctl bootstatus "$simulator" -b
-xcrun simctl status_bar "$simulator" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState unplugged --batteryLevel 100
+xcrun simctl status_bar "$simulator" override --time '9:41' || true
 xcodebuild build -project TimbratriceRS.xcodeproj -scheme TimbratriceRSAppStore -configuration Release -destination "platform=iOS Simulator,id=$simulator" -derivedDataPath "$RUNNER_TEMP/StoreCapture" CODE_SIGNING_ALLOWED=NO >"$RUNNER_TEMP/capture-build.txt" || { tail -n 40 "$RUNNER_TEMP/capture-build.txt"; exit 1; }
 
 bundle=it.rsautomation.timbratrice.ios
