@@ -8,6 +8,8 @@ final class PortalNavigationTests: XCTestCase {
             let url = URL(string: "https://timbratrice-rs-v1.web.app" + path)!
             XCTAssertEqual(PortalNavigation.destination(for: url, userInitiated: true, download: false), .portal)
         }
+        XCTAssertEqual(PortalNavigation.account.path, "/account.html")
+        XCTAssertEqual(PortalNavigation.destination(for: PortalNavigation.account, userInitiated: true, download: false), .portal)
     }
 
     func testExternalSitesRequireAnIntentionalLink() {
