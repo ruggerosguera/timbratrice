@@ -20,6 +20,7 @@ jobs:
           STORE_OWNER_PASSWORD: ${{ secrets.TIMBRATRICE_STORE_CAPTURE_OWNER }}
           STORE_WORKER_PASSWORD: ${{ secrets.TIMBRATRICE_STORE_CAPTURE_WORKER }}
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Timbratrice-RS-iPhone
           path: ${{ runner.temp }}/TimbratriceStoreScreens/*.png

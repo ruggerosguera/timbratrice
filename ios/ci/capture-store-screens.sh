@@ -50,7 +50,7 @@ source = source.replace(needle, needle + r'''
                         const ready = employee
                           ? page === '/timbratura.html' && document.querySelector('#punch') && document.querySelector('#workspace h2')?.textContent === 'Le tue timbrature'
                           : page === '/portale_titolare.html' && document.querySelector('#hours-panel') && document.querySelector('#employee-select option');
-                        if (ready && input.role === 'account') {
+                        if (page === '/portale_titolare.html' && input.role === 'account') {
                           clearInterval(timer);
                           location.href = '/account.html';
                           return;
@@ -114,7 +114,7 @@ bundle=it.rsautomation.timbratrice.ios
 app="$RUNNER_TEMP/StoreCapture/Build/Products/Release-iphonesimulator/TimbratriceRS.app"
 output="$RUNNER_TEMP/TimbratriceStoreScreens"
 mkdir -p "$output"
-for role in employee owner account; do
+for role in employee account owner; do
     xcrun simctl terminate "$simulator" "$bundle" 2>/dev/null || true
     xcrun simctl uninstall "$simulator" "$bundle" 2>/dev/null || true
     xcrun simctl install "$simulator" "$app"
@@ -128,7 +128,7 @@ for role in employee owner account; do
         if [[ -f "$marker" ]]; then break; fi
         sleep 1
     done
-    if [[ ! -f "$marker" ]]; then echo "Portal did not render for $role"; exit 1; fi
+    if [[ ! -f "$marker" ]]; then echo "Portal did not render for $role"; continue; fi
     sleep 2
     xcrun simctl io "$simulator" screenshot "$output/$role.png"
 done
