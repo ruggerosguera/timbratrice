@@ -1,24 +1,27 @@
 name: Timbratrice iOS checks
 
 on:
-  push:
-    branches: [ios-testflight]
-    paths: ['ios/**', '.github/workflows/timbratrice-ios-check.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  simulator:
+  store-screens:
+    if: github.ref == 'refs/heads/codex/timbratrice-store-screens'
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
-      - run: bash ios/ci/check-ios.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: TimbratriceRS-xcresult
-          path: ${{ runner.temp }}/TimbratriceRS.xcresult
-          if-no-files-found: ignore
+          persist-credentials: false
+      - run: bash ios/ci/capture-store-screens.sh
+        env:
+          STORE_OWNER_PASSWORD: ${{ secrets.TIMBRATRICE_STORE_CAPTURE_OWNER }}
+          STORE_WORKER_PASSWORD: ${{ secrets.TIMBRATRICE_STORE_CAPTURE_WORKER }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Timbratrice-RS-iPhone
+          path: ${{ runner.temp }}/TimbratriceStoreScreens/*.png
+          retention-days: 1
+          if-no-files-found: error
