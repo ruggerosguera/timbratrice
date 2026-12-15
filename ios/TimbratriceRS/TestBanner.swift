@@ -8,6 +8,7 @@ final class TestBanner: NSObject, BannerViewDelegate {
     var privacyControlChanged: ((Bool) -> Void)?
 
     private weak var presenter: UIViewController?
+    private let adUnitID: String?
     private var banner: BannerView?
     private var requestedConsent = false
     private var consentIsCurrent = false
@@ -18,13 +19,17 @@ final class TestBanner: NSObject, BannerViewDelegate {
 
     init(presenter: UIViewController) {
         self.presenter = presenter
+        let bundle = Bundle.main
+        let configuredUnit = bundle.object(forInfoDictionaryKey: "TimbratriceBannerAdUnit") as? String
+        let adsEnabled = bundle.object(forInfoDictionaryKey: "TimbratriceAdsEnabled") as? String == "YES"
+        adUnitID = adsEnabled && configuredUnit?.hasPrefix("ca-app-pub-") == true ? configuredUnit : nil
         super.init()
         container.isHidden = true
         container.accessibilityIdentifier = "timbratrice-test-banner"
     }
 
     func prepareConsent() {
-        guard !requestedConsent else { return }
+        guard adUnitID != nil, !requestedConsent else { return }
         requestedConsent = true
         Task {
             do {
@@ -53,7 +58,7 @@ final class TestBanner: NSObject, BannerViewDelegate {
     }
 
     func presentPrivacy() {
-        guard let presenter, !applyingPrivacyOptions else { return }
+        guard adUnitID != nil, let presenter, !applyingPrivacyOptions else { return }
         applyingPrivacyOptions = true
         container.isHidden = true
         banner?.removeFromSuperview()
@@ -80,14 +85,14 @@ final class TestBanner: NSObject, BannerViewDelegate {
     }
 
     private func requestIfEligible() {
-        guard let presenter, consentIsCurrent, ConsentInformation.shared.canRequestAds,
+        guard let adUnitID, let presenter, consentIsCurrent, ConsentInformation.shared.canRequestAds,
               fits, displayAllowed, !applyingPrivacyOptions, banner == nil else { return }
         if !startedSDK {
             startedSDK = true
             MobileAds.shared.start()
         }
         let view = BannerView(adSize: AdSizeBanner)
-        view.adUnitID = "ca-app-pub-3940256099942544/2934735716"
+        view.adUnitID = adUnitID
         view.rootViewController = presenter
         view.delegate = self
         banner = view
