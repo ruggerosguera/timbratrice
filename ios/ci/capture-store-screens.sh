@@ -85,7 +85,7 @@ xcodegen generate
 simulator="$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
 devices = json.load(sys.stdin)["devices"]
-for model in ["iPhone 17 Pro Max", "iPhone 16 Pro Max", "iPhone 15 Pro Max"]:
+for model in ["iPhone 17 Pro", "iPhone 16 Pro", "iPhone 15 Pro"]:
     for runtime in reversed(list(devices)):
         for phone in devices[runtime]:
             if phone.get("isAvailable") and phone["name"] == model:
