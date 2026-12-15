@@ -18,7 +18,7 @@ targets:
     platform: iOS
     sources:
       - path: TimbratriceRS
-        excludes: [Info.plist, PrivacyInfo.xcprivacy]
+        excludes: [Info.plist, Info-AppStore.plist, PrivacyInfo.xcprivacy]
       - path: TimbratriceRS/PrivacyInfo.xcprivacy
         buildPhase: resources
     settings:
@@ -30,6 +30,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: '1'
         OTHER_LDFLAGS: '$(inherited) -ObjC'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: '$(inherited) TIMBRATRICE_WITH_ADS'
       configs:
         Debug:
           TIMBRATRICE_ADMOB_APPLICATION_ID: 'ca-app-pub-3940256099942544~1458002511'
@@ -43,6 +44,23 @@ targets:
       - package: GoogleMobileAds
       - package: UserMessagingPlatform
         product: GoogleUserMessagingPlatform
+  TimbratriceRSAppStore:
+    type: application
+    platform: iOS
+    sources:
+      - path: TimbratriceRS
+        excludes: [Info.plist, Info-AppStore.plist, PrivacyInfo.xcprivacy]
+      - path: TimbratriceRS/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: TimbratriceRS
+        PRODUCT_BUNDLE_IDENTIFIER: it.rsautomation.timbratrice.ios
+        MARKETING_VERSION: '1.0'
+        CURRENT_PROJECT_VERSION: '2'
+        INFOPLIST_FILE: TimbratriceRS/Info-AppStore.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: '1'
   TimbratriceRSTests:
     type: bundle.unit-test
     platform: iOS
@@ -54,6 +72,12 @@ targets:
     dependencies:
       - target: TimbratriceRS
 schemes:
+  TimbratriceRSAppStore:
+    build:
+      targets:
+        TimbratriceRSAppStore: all
+    archive:
+      config: Release
   TimbratriceRS:
     build:
       targets:
