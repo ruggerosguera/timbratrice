@@ -21,9 +21,13 @@
     <key>CFBundleVersion</key>
     <string>$(CURRENT_PROJECT_VERSION)</string>
     <key>GADApplicationIdentifier</key>
-    <string>ca-app-pub-3940256099942544~1458002511</string>
+    <string>$(TIMBRATRICE_ADMOB_APPLICATION_ID)</string>
     <key>GADDelayAppMeasurementInit</key>
     <true/>
+    <key>TimbratriceBannerAdUnit</key>
+    <string>$(TIMBRATRICE_ADMOB_BANNER_ID)</string>
+    <key>TimbratriceAdsEnabled</key>
+    <string>$(TIMBRATRICE_ADS_ENABLED)</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>Se l’azienda ha attivato la funzione, Timbratrice RS può associare una zona approssimativa alla timbratura, con il tuo permesso.</string>
     <key>NSLocationDefaultAccuracyReduced</key>
