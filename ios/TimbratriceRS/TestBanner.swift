@@ -1,5 +1,7 @@
-import GoogleMobileAds
 import UIKit
+
+#if TIMBRATRICE_WITH_ADS
+import GoogleMobileAds
 import UserMessagingPlatform
 
 @MainActor
@@ -125,3 +127,15 @@ final class TestBanner: NSObject, BannerViewDelegate {
         banner = nil
     }
 }
+#else
+@MainActor
+final class TestBanner {
+    let container = UIView()
+    var privacyControlChanged: ((Bool) -> Void)?
+
+    init(presenter: UIViewController) { container.isHidden = true }
+    func prepareConsent() {}
+    func update(width: CGFloat, onPortal: Bool) {}
+    func presentPrivacy() {}
+}
+#endif
