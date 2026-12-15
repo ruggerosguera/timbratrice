@@ -30,6 +30,15 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: '1'
         OTHER_LDFLAGS: '$(inherited) -ObjC'
+      configs:
+        Debug:
+          TIMBRATRICE_ADMOB_APPLICATION_ID: 'ca-app-pub-3940256099942544~1458002511'
+          TIMBRATRICE_ADMOB_BANNER_ID: 'ca-app-pub-3940256099942544/2934735716'
+          TIMBRATRICE_ADS_ENABLED: 'YES'
+        Release:
+          TIMBRATRICE_ADMOB_APPLICATION_ID: 'ca-app-pub-8629724813778104~9548397851'
+          TIMBRATRICE_ADMOB_BANNER_ID: 'ca-app-pub-8629724813778104/4296071175'
+          TIMBRATRICE_ADS_ENABLED: 'NO'
     dependencies:
       - package: GoogleMobileAds
       - package: UserMessagingPlatform
