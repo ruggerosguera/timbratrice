@@ -100,14 +100,15 @@ ditto -x -k "$archive" "$tool_dir"
 simulator="$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
 devices = json.load(sys.stdin)["devices"]
-for model in ["iPhone 17 Pro", "iPhone 16 Pro", "iPhone 15 Pro"]:
-    for runtime in reversed(list(devices)):
+for model in ["iPhone 16 Pro", "iPhone 15 Pro", "iPhone 17 Pro"]:
+    for runtime in sorted(reversed(list(devices)), key=lambda name: ".iOS-18-" not in name):
         for phone in devices[runtime]:
             if phone.get("isAvailable") and phone["name"] == model:
                 print(phone["udid"])
                 sys.exit(0)
 raise SystemExit("No App Store-sized iPhone found")
 ')"
+xcrun simctl boot "$simulator" 2>/dev/null || true
 echo "Building the store-only iPhone simulator target"
 xcodebuild -quiet build -project TimbratriceRS.xcodeproj -scheme TimbratriceRSAppStore -configuration Release -destination "platform=iOS Simulator,id=$simulator" -derivedDataPath "$RUNNER_TEMP/StoreCapture" CODE_SIGNING_ALLOWED=NO >"$RUNNER_TEMP/capture-build.txt" || { tail -n 40 "$RUNNER_TEMP/capture-build.txt"; exit 1; }
 
