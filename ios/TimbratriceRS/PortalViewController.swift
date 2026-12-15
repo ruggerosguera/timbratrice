@@ -8,6 +8,7 @@ final class PortalViewController: UIViewController {
     private let privacyButton = UIBarButtonItem(title: "Privacy annunci", style: .plain, target: nil, action: nil)
     private let backButton = UIBarButtonItem(title: "Indietro", style: .plain, target: nil, action: nil)
     private let portalsButton = UIBarButtonItem(title: "Portali", style: .plain, target: nil, action: nil)
+    private let accountButton = UIBarButtonItem(title: "Account", style: .plain, target: nil, action: nil)
     private let notice = UILabel()
     private let retryButton = UIButton(type: .system)
     private let webView: WKWebView
@@ -51,6 +52,8 @@ final class PortalViewController: UIViewController {
         backButton.isEnabled = false
         portalsButton.target = self
         portalsButton.action = #selector(goToPortalSelection)
+        accountButton.target = self
+        accountButton.action = #selector(goToAccount)
         privacyButton.target = self
         privacyButton.action = #selector(showAdPrivacy)
         setToolbar(privacy: false)
@@ -86,7 +89,7 @@ final class PortalViewController: UIViewController {
     }
 
     private func setToolbar(privacy: Bool) {
-        var items = [backButton, UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil), portalsButton]
+        var items = [backButton, UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil), accountButton, portalsButton]
         if privacy {
             items += [UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil), privacyButton]
         }
@@ -128,6 +131,7 @@ final class PortalViewController: UIViewController {
     }
 
     @objc private func showAdPrivacy() { testBanner.presentPrivacy() }
+    @objc private func goToAccount() { open(PortalNavigation.account) }
     @objc private func retry() { open(retryURL) }
 
     private func showConnectionProblem(_ error: Error) {
