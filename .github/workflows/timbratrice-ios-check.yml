@@ -9,7 +9,7 @@ permissions:
 jobs:
   store-screens:
     if: github.ref == 'refs/heads/codex/timbratrice-store-screens'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
