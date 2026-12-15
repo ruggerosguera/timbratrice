@@ -9,6 +9,7 @@ enum PortalNavigation {
     }
 
     static let home = URL(string: "https://timbratrice-rs-v1.web.app/app/")!
+    static let account = URL(string: "/account.html", relativeTo: home)!.absoluteURL
     static let ownerPath = "/portale_titolare.html"
     static let employeePath = "/timbratura.html"
     static let lastPortalKey = "lastTimbratricePortal"
