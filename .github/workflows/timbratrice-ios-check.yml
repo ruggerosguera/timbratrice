@@ -1,0 +1,24 @@
+name: Timbratrice iOS checks
+
+on:
+  push:
+    branches: [ios-testflight]
+    paths: ['ios/**', '.github/workflows/timbratrice-ios-check.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ios/ci/check-ios.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TimbratriceRS-xcresult
+          path: ${{ runner.temp }}/TimbratriceRS.xcresult
+          if-no-files-found: ignore

@@ -1,0 +1,7 @@
+*.xcodeproj/
+DerivedData/
+*.xcresult/
+*.ipa
+*.p8
+*.p12
+*.mobileprovision

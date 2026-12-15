@@ -1,0 +1,45 @@
+workflows:
+  timbratrice-ios-simulator:
+    name: Timbratrice RS - simulatore iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Compila ed esegui le verifiche iOS
+        script: bash ios/ci/check-ios.sh
+    artifacts:
+      - /tmp/TimbratriceRS.xcresult
+  timbratrice-ios-testflight:
+    name: Timbratrice RS - caricamento TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    integrations:
+      app_store_connect: Timbratrice RS
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: it.rsautomation.timbratrice.ios
+    scripts:
+      - name: Genera il progetto Xcode
+        script: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen || exit 1
+          fi
+          cd ios
+          xcodegen generate
+      - name: Applica il profilo della sola Timbratrice RS
+        script: |
+          cd ios
+          xcode-project use-profiles
+      - name: Archivia il pacchetto iPhone firmato
+        script: |
+          cd ios
+          xcode-project build-ipa --project TimbratriceRS.xcodeproj --scheme TimbratriceRS
+    artifacts:
+      - ios/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
